@@ -396,3 +396,32 @@ def test_register_accepts_the_confirmation_pending_response(monkeypatch):
     make_client().register("202100001", "aluno@pucminas.edu.br", STRONG, STRONG)
 
     assert len(script.calls) == 1
+
+
+def test_register_prints_and_returns_the_notice_for_201(monkeypatch, capsys):
+    Script(monkeypatch, [FakeResponse(201, {})])
+
+    notice = make_client().register("202100001", "aluno@pucminas.edu.br", STRONG, STRONG)
+
+    printed = capsys.readouterr().out
+    assert notice in printed
+    assert "E-mail de confirmação enviado para: aluno@pucminas.edu.br" in notice
+    assert "pgl-auth 202100001" in notice
+
+
+def test_register_accepts_the_pending_confirmation_response(monkeypatch, capsys):
+    Script(monkeypatch, [FakeResponse(202, {})])
+
+    notice = make_client().register("202100001", "aluno@pucminas.edu.br", STRONG, STRONG)
+
+    assert "Você tem 10 minutos" in notice
+    assert "Sua conta ainda NÃO está ativa" in capsys.readouterr().out
+
+
+def test_register_failure_prints_no_notice(monkeypatch, capsys):
+    Script(monkeypatch, [FakeResponse(403, {"detail": "Não matriculado."})])
+
+    with pytest.raises(InactiveAccountError):
+        make_client().register("202100001", "aluno@pucminas.edu.br", STRONG, STRONG)
+
+    assert capsys.readouterr().out == ""

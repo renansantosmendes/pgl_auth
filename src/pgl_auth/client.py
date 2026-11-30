@@ -2,11 +2,13 @@ from __future__ import annotations
 
 import os
 import time
+from datetime import datetime
 from typing import Any, Dict, List, Optional
 
 import requests
 
 from . import validation
+from .notice import build_registration_notice
 from .exceptions import (
     AlreadyRegisteredError,
     AuthenticationError,
@@ -110,14 +112,20 @@ class PGLAuthClient:
         email: str,
         password: str,
         password_confirmation: str,
-    ) -> None:
+    ) -> str:
         """Create the password of an enrolled student for the first time.
 
         All four values are mandatory. The server does not create the account at
         once: it e-mails a confirmation link, valid for 10 minutes, and the
-        account exists only after the student opens that link. The e-mail must be the institutional
-        address registered on the course roster. The password must follow
-        the strength rules, which are checked here before the request.
+        account exists only after the student opens that link. The e-mail must
+        be the institutional address registered on the course roster. The
+        password must follow the strength rules, which are checked here before
+        the request.
+
+        When the request is accepted, the method prints a notice that names the
+        address receiving the confirmation link and explains the steps and the
+        deadline. The same text is returned, so a program can log it or show
+        it in its own interface.
 
         Parameters
         ----------
@@ -129,6 +137,11 @@ class PGLAuthClient:
             New password.
         password_confirmation : str
             The same password typed again.
+
+        Returns
+        -------
+        str
+            The notice printed after the registration was accepted.
 
         Raises
         ------
@@ -158,7 +171,13 @@ class PGLAuthClient:
             },
         )
         if response.status_code in (201, 202):
-            return
+            notice = build_registration_notice(
+                registration_number,
+                email,
+                datetime.now(),
+            )
+            print(notice)
+            return notice
         if response.status_code == 403:
             raise InactiveAccountError(self._detail(response, "Cadastro não permitido."))
         if response.status_code == 409:
@@ -709,7 +728,7 @@ def register(
     password: str,
     password_confirmation: str,
     register_url: Optional[str] = None,
-) -> None:
+) -> str:
     """Shortcut to register a password without creating a client first.
 
     Parameters
@@ -727,9 +746,10 @@ def register(
 
     Returns
     -------
-    None
+    str
+        The notice printed after the registration was accepted.
     """
-    PGLAuthClient(register_url=register_url).register(
+    return PGLAuthClient(register_url=register_url).register(
         registration_number, email, password, password_confirmation
     )
 

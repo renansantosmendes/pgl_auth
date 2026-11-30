@@ -56,7 +56,7 @@ class AsyncPGLAuthClient:
         email: str,
         password: str,
         password_confirmation: str,
-    ) -> None:
+    ) -> str:
         """Register a password. See ``PGLAuthClient.register``.
 
         Parameters
@@ -72,9 +72,10 @@ class AsyncPGLAuthClient:
 
         Returns
         -------
-        None
+        str
+            The notice printed after the registration was accepted.
         """
-        await asyncio.to_thread(
+        return await asyncio.to_thread(
             self._client.register,
             registration_number,
             email,

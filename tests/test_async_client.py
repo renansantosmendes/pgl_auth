@@ -56,3 +56,14 @@ def test_async_list_students_round_trip(monkeypatch):
         return await client.list_students()
 
     assert asyncio.run(scenario()) == [{"registration_number": "1"}]
+
+
+def test_async_register_returns_the_notice(monkeypatch, capsys):
+    Script(monkeypatch, [FakeResponse(202, {})])
+
+    client = AsyncPGLAuthClient(base_url=API)
+
+    notice = asyncio.run(client.register("20210001", "aluno@pucminas.edu.br", "Exemplo@2026", "Exemplo@2026"))
+
+    assert "E-mail de confirmação enviado para: aluno@pucminas.edu.br" in notice
+    assert notice in capsys.readouterr().out
