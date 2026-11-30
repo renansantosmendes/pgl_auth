@@ -21,6 +21,29 @@ O cadastro não ativa a conta na hora: o servidor envia um link de confirmação
 para o e-mail institucional, válido por 10 minutos. A conta só existe depois que o
 aluno abre o link. Até lá, o login retorna erro.
 
+Quando o cadastro é aceito, `register` imprime um aviso em formato de log. O aviso
+mostra o e-mail que vai receber o link, explica o que fazer e informa o prazo. O
+mesmo texto é devolvido pelo método, para programas que queiram exibi-lo em outro lugar:
+
+```text
+[pgl_auth] 2026-11-30 19:05:12 | INFO  | Cadastro recebido para a matrícula 2021012345
+[pgl_auth] 2026-11-30 19:05:12 | INFO  | E-mail de confirmação enviado para: 2021012345@pucminas.edu.br
+[pgl_auth] 2026-11-30 19:05:12 | AVISO | Sua conta ainda NÃO está ativa. Falta confirmar o e-mail.
+
+O que acontece agora:
+  1. Você vai receber um e-mail com um link de validação em 2021012345@pucminas.edu.br.
+     Assunto: "Confirm your sign-up - pgl_auth"
+     Se não aparecer na caixa de entrada, verifique o spam ou o lixo eletrônico.
+  2. Abra o link desse e-mail para confirmar o seu cadastro.
+  3. Você tem 10 minutos, a partir do envio, para abrir o link.
+     Depois desse prazo, o link expira e você precisa refazer o cadastro.
+  4. Após confirmar, entre com a sua matrícula e a senha que você escolheu:
+     pgl-auth 2021012345
+
+Enquanto o link não for aberto, o login retorna erro.
+Não compartilhe o link: ele dá acesso à sua conta.
+```
+
 Cadastro: matrícula, e-mail institucional, senha e confirmação são todos obrigatórios.
 O e-mail precisa ser o que está no roster da disciplina.
 
@@ -29,7 +52,7 @@ from pgl_auth import PGLAuthClient
 
 client = PGLAuthClient()
 
-client.register(
+notice = client.register(  # imprime o aviso e devolve o mesmo texto
     "2021012345",
     "2021012345@pucminas.edu.br",
     "Minha@Senha2026",
@@ -163,6 +186,7 @@ vezes, com espera exponencial.
   - `async_client.py` — `AsyncPGLAuthClient`, a versão assíncrona.
   - `validation.py` — regras de matrícula, e-mail e senha, iguais às do servidor.
   - `token_cache.py` — `TokenCache`, o arquivo local com o token.
+  - `notice.py` — o aviso de log exibido após o cadastro aceito.
   - `cli.py` — o comando `pgl-auth`.
   - `exceptions.py` — hierarquia de erros.
 - `db/schema.sql` — schema `pgl_auth` e tabela `pgl_auth.students`.
