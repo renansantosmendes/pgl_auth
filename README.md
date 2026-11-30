@@ -187,6 +187,7 @@ vezes, com espera exponencial.
   - `validation.py` — regras de matrícula, e-mail e senha, iguais às do servidor.
   - `token_cache.py` — `TokenCache`, o arquivo local com o token.
   - `notice.py` — o aviso de log exibido após o cadastro aceito.
+- `scripts/check_version_bump.py` — checagem de versão usada no pull request.
   - `cli.py` — o comando `pgl-auth`.
   - `exceptions.py` — hierarquia de erros.
 - `db/schema.sql` — schema `pgl_auth` e tabela `pgl_auth.students`.
@@ -216,6 +217,17 @@ push na `main` ou release. Ele usa o secret `PYPI_API_TOKEN` do repositório. Co
 Antes de publicar, atualize `version` em `pyproject.toml`. Publique a nova versão somente
 depois que a API nova estiver no ar, porque versões antigas enviam senhas que a validação
 nova do servidor rejeita.
+
+Como o `skip-existing` pula versões já publicadas, um merge sem aumento de versão não
+gera erro: a mudança entra na `main` mas nada chega ao PyPI. Para evitar isso, o workflow
+`.github/workflows/version-check.yml` roda em todo pull request para a `main`. Ele
+compara `version` com a `main` sempre que algo em `src/pgl_auth/` muda, e falha se a
+versão não tiver subido. A checagem é feita pelo `scripts/check_version_bump.py`, que
+pode ser rodado localmente:
+
+```bash
+python scripts/check_version_bump.py --base origin/main
+```
 
 ## Architecture overview
 
