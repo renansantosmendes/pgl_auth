@@ -149,6 +149,31 @@ descumprida e pede outra tentativa.
   número e símbolo. Não pode conter a matrícula nem ser uma senha muito comum.
 - **Senhas antigas:** continuam válidas no login. As regras valem só para senhas novas.
 
+## Fluxo de cadastro
+
+O cliente só informa o pedido. Quem cria a pendência e envia o link é o servidor, e a conta
+só existe depois que o aluno abre o link dentro de 10 minutos.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant A as Aluno
+    participant C as pgl_auth
+    participant S as pgl_auth_server
+    participant M as E-mail institucional
+    A->>C: register(matrícula, e-mail, senha, confirmação)
+    C->>C: valida matrícula, e-mail e força da senha
+    C->>S: POST /api/register
+    S-->>M: link de confirmação (válido por 10 min)
+    S-->>C: 202 (a conta ainda não existe)
+    C-->>A: imprime o aviso e devolve o mesmo texto
+    A->>M: abre o link dentro do prazo
+    Note over A,S: a confirmação é feita pelo link, no navegador
+    A->>C: login(matrícula, senha)
+    C->>S: POST /api/login
+    S-->>C: 200 com o token (após a confirmação)
+```
+
 ## Fluxo de redefinição de senha
 
 ```mermaid
